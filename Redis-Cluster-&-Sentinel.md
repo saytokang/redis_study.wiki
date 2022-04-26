@@ -10,3 +10,25 @@
 
 ![image](https://user-images.githubusercontent.com/75706926/165244528-e7bac15a-128e-4f65-9cce-e3208e036253.png)
  
+
+## 2. Cluster
+* Cluster는 여러 redis 인스턴스에 데이터를 자동으로 sharding(데이터를 다수의 데이터베이스에 분산하여 저장)할 수 있도록 설계됐고, 네트워크 파티션이 발생하더라도 어느 정도의 가용성을 제공한다.
+* Sentinel 과 달리 Cluster는 실행 가능한 하나의 프로세스만 필요로 한다.
+* Cluster 상태가 안정적이게 되려면 최소 3개의 master가 필요하다.
+* 모든 데이터는 master 단위로 sharding되고 slave단위로 복제된다.
+* master 마다 최소 하나의 복제본을 두는 것을 추천한다. 복제본이 하나도 없을 경우 master노드가 작동이 안되면 해당 데이터를 잃게 된다.
+* Sentinel과 달리 페일 오버(이상이 생겼을 때 예비 시스템으로 자동전환되는 기능)가 redis Cluster에서 발생한다면, slave가 master로 승격할 때까지, 문제가 발생한 master로 할당된 슬롯의 키는 사용할 수 없다.
+* slave 승격이 즉각적이지 않기 때문에 페일오버 발생시 데이터를 사용 못할 수도 있다.
+* COMMAND
+> master node 추가
+- redis-server --port [port] --cluster-enabled yes --cluster-config-file node-5000.conf --cluster-node-timeout 2000 --cluster-slave-validity-factor 10 --cluster-migration-barrier 1 --cluster-require-full-coverage yes --dbfilename dump-5000.rdb --daemonize yes
+> cluster join
+- CLUSTER MEET [host] [port]
+> cluster node 확인
+- CLUSTER NODES
+> slave 복제본 추가
+- CLUSTER REPLICATE [node-id]
+> cluster create
+- redis-cli --cluster create [host]:[port] [host]:[port] [host]:[port] [host]:[port] [host]:[port] [host]:[port] --cluster-replicas 1
+> 노드 삭제
+- CLUSTER FORGET [node-id]
