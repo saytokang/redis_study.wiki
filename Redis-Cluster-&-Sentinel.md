@@ -32,3 +32,12 @@
 - redis-cli --cluster create [host]:[port] [host]:[port] [host]:[port] [host]:[port] [host]:[port] [host]:[port] --cluster-replicas 1
 > 노드 삭제
 - CLUSTER FORGET [node-id]
+
+* Cluster 구조
+
+![image](https://user-images.githubusercontent.com/75706926/165254584-8bdc1b2d-3b0c-437a-9d4d-38644278ea8f.png)
+
+- 서버 1에 문제가 생겨서 더 이상 통신이 되지 않는다면 자동으로 replica 노드 중 하나가 master가 되어 작업을 계속 할 수 있다. 
+- 서버 2에 연결된 replica가 서버1의 master가 되었다고 가정한다. 그런데 서버2도 고장이 났다. 그래서 서버2 에 있던 master 노드 2개가 서버3으로 이동을 하게 된다.
+- 서버 3이 3개의 master 노드가 되어 작업을 계속 할 수 있다.
+
